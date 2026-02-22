@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bellagio Med Spa — Programs (Patient-Friendly)</title>
+  <style>
+    :root {
+      --brand: #5c87a2;
+      --ink: #111;
+      --muted: #5f5f5f;
+      --line: #e8e8e8;
+      --wash: #f8fafb;
+      --ok: #1f7a45;
+      --warn: #9a6c00;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: #fff;
+      line-height: 1.4;
+    }
+
+    .wrap { width: min(1240px, 100% - 40px); margin-inline: auto; }
+
+    .programs { padding: 56px 0; }
+    .programs h1 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 36px); text-align: center; }
+    .lead { margin: 0 auto 28px; max-width: 760px; text-align: center; color: var(--muted); font-size: 18px; }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 8px 22px rgba(0,0,0,.05);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+
+    .card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; }
+    .chip { margin: 10px 0 4px; display: inline-block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+    .card h2 { margin: 0 0 8px; font-size: 24px; }
+    .card p { margin: 0 0 14px; color: var(--muted); }
+
+    .btn {
+      border: 1px solid #111;
+      background: transparent;
+      color: #111;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: .2s ease;
+      margin-top: auto;
+    }
+    .btn:hover, .btn:focus-visible {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+      outline: none;
+      transform: translateY(-1px);
+    }
+
+    .btn.primary { background: #111; color: #fff; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+    .modal[aria-hidden="false"] { display: flex; }
+
+    .dialog {
+      width: min(980px, 100%);
+      max-height: calc(100vh - 36px);
+      overflow: auto;
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 42px rgba(0,0,0,.22);
+      padding: 20px;
+      position: relative;
+    }
+
+    .close {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      border: 0;
+      background: transparent;
+      font-size: 28px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .dialog h3 { margin: 0 0 4px; font-size: 30px; }
+    .price { margin: 0 0 14px; font-weight: 800; }
+
+    .explain {
+      margin: 0 0 12px;
+      background: #f5fbff;
+      border: 1px solid #d8e7f2;
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #2c4a5d;
+    }
+
+    .steps { margin: 0 0 12px; padding-left: 18px; color: #333; }
+    .steps li + li { margin-top: 4px; }
+
+    .tabs {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      margin: 14px 0;
+      background: linear-gradient(180deg,#fff,#fafafa);
+    }
+    .tabbar {
+      display: flex;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+    .tab {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      font-weight: 800;
+      padding: 12px;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: .03em;
+      cursor: pointer;
+    }
+    .tab + .tab { border-left: 1px solid var(--line); }
+    .tab[aria-selected="true"] { background: #eaf3f8; }
+    .panel { padding: 14px; }
+    .panel[hidden] { display: none; }
+
+    .pick-box {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: linear-gradient(180deg,#fff,var(--wash));
+      padding: 12px;
+    }
+
+    .pick-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      border: 1px solid #111;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #fff;
+    }
+
+    .status {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--warn);
+      font-weight: 700;
+    }
+    .status.ok { color: var(--ok); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+    .pill {
+      border: 1px dashed #bbb;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: #444;
+      background: #fff;
+    }
+    .pill.filled { border-style: solid; border-color: #111; color: #111; font-weight: 700; }
+
+    .choices {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+
+    .choice {
+      border: 1px solid #e2e2e2;
+      border-radius: 12px;
+      background: #fff;
+      width: 100%;
+      text-align: left;
+      font-weight: 700;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .choice:hover { border-color: var(--brand); transform: translateY(-1px); }
+    .choice.selected { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .choice:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    .dialog-footer { margin-top: 16px; display: flex; justify-content: flex-end; }
+
+    #pricing { padding: 56px 0; background: #fffaf3; }
+    #pricing h2 { margin: 0 0 16px; text-align: center; font-size: clamp(26px, 4vw, 34px); }
+    .pricing-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); }
+    .pricing-card { border: 1px solid #efdfc8; border-radius: 14px; background: #fff; padding: 16px; }
+    .pricing-card h3 { margin: 0 0 6px; }
+    .pricing-card p { margin: 0 0 10px; color: var(--muted); }
+
+    @media (max-width: 640px) {
+      .dialog { padding: 16px; }
+      .dialog h3 { font-size: 25px; }
+      .lead { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="programs">
+      <div class="wrap">
+        <h1>Our Programs</h1>
+        <p class="lead">Easy-to-understand plans with clear choices at each visit — so patients always know what happens next.</p>
+
+        <div class="grid">
+          <article class="card">
+            <img src="https://cdn.prod.website-files.com/675a9513da7423975479c5e8/68a8f77baa9cad3333b26ed8_AdobeStock_428657357-min.jpeg" alt="Classic Program" />
+            <span class="chip">12 visits</span>
+            <h2>Classic Program</h2>
+            <p>$299 per visit • Choose any 2 services each appointment.</p>
+            <button class="btn" data-modal="classic-modal">Learn details</button>
+          </article>
+
+          <article class="card">
+            <img src="https://cdn.prod.website-files.com/675a9513da7423975479c5e8/69310f60ff376b7dae152fad_converted_image.jpg" alt="Laser Program" />
+            <span class="chip">6 visits</span>
+            <h2>Laser Program</h2>
+            <p>$399–$599 per visit • Pick one service and one area size.</p>
+            <button class="btn" data-modal="laser-modal">Learn details</button>
+          </article>
+
+          <article class="card">
+            <img src="https://cdn.prod.website-files.com/675a9513da7423975479c5e8/692f81dcf64ce8110352d9a8_AdobeStock_367027938.jpeg" alt="PRP PRF Program" />
+            <span class="chip">6 visits</span>
+            <h2>PRP / PRF Program</h2>
+            <p>$599 per visit • Includes PRP/PRF microneedling + one target area choice.</p>
+            <button class="btn" data-modal="prp-modal">Learn details</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="wrap">
+        <h2>Payment Options</h2>
+        <div class="pricing-grid">
+          <article class="pricing-card">
+            <h3>Pay in Advance</h3>
+            <p>Pay for the full program upfront.</p>
+            <a class="btn primary" href="#">Pay in advance</a>
+          </article>
+          <article class="pricing-card">
+            <h3>Financial Partners</h3>
+            <p>Flexible providers, including 0% options for qualified patients.</p>
+            <a class="btn primary" href="https://www.bellagiomedicalspa.com/financial-partners" target="_self">Payment providers</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="modal" id="classic-modal" aria-hidden="true">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="classic-title">
+      <button class="close" aria-label="Close">×</button>
+      <h3 id="classic-title">Classic Program</h3>
+      <p class="price">12 Visits • $299 Per Visit</p>
+
+      <p class="explain"><strong>How to explain to patients:</strong> “At every visit, you pick <strong>any 2 services</strong> from one complete list. You can change those two every time.”</p>
+      <ol class="steps">
+        <li>Choose your first service.</li>
+        <li>Choose your second service.</li>
+        <li>If you change your mind, click a selected option to remove it.</li>
+      </ol>
+
+      <div class="pick-box" data-pick-group data-max="2" data-name="Classic services">
+        <div class="pick-head">
+          <strong>All Services</strong>
+          <span class="badge">Pick 2</span>
+        </div>
+        <p class="status" data-status></p>
+        <div class="chips" data-slots></div>
+        <ul class="choices">
+          <li><button class="choice" type="button" data-value="Microneedling">Microneedling</button></li>
+          <li><button class="choice" type="button" data-value="LED Face-Lift">LED Face-Lift</button></li>
+          <li><button class="choice" type="button" data-value="Dermaplaning">Dermaplaning</button></li>
+          <li><button class="choice" type="button" data-value="Collagen Mask">Collagen Mask</button></li>
+          <li><button class="choice" type="button" data-value="Hydrafacial">Hydrafacial</button></li>
+          <li><button class="choice" type="button" data-value="Chemical Peel">Chemical Peel</button></li>
+          <li><button class="choice" type="button" data-value="Microdermabrasion">Microdermabrasion</button></li>
+          <li><button class="choice" type="button" data-value="LED Blue Light">LED Blue Light</button></li>
+          <li><button class="choice" type="button" data-value="Body Contouring">Body Contouring</button></li>
+          <li><button class="choice" type="button" data-value="LED Full Body">LED Full Body</button></li>
+          <li><button class="choice" type="button" data-value="Microneedling Body">Microneedling Body</button></li>
+          <li><button class="choice" type="button" data-value="Chemical Peel Body">Chemical Peel Body</button></li>
+        </ul>
+      </div>
+
+      <div class="dialog-footer">
+        <a class="btn" href="#pricing" data-scroll-payment>See payment options</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="modal" id="laser-modal" aria-hidden="true">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="laser-title">
+      <button class="close" aria-label="Close">×</button>
+      <h3 id="laser-title">Laser Program</h3>
+      <p class="price">6 Visits • $399 – $599 Per Visit</p>
+
+      <p class="explain"><strong>How to explain to patients:</strong> “You choose <strong>1 laser type</strong> and <strong>1 area size</strong> per visit.”</p>
+
+      <div class="tabs" data-tabs>
+        <div class="tabbar" role="tablist" aria-label="Laser tabs">
+          <button class="tab" role="tab" aria-selected="true" aria-controls="laser-panel-service">Laser Service</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="laser-panel-size" tabindex="-1">Area Size & Pricing</button>
+        </div>
+
+        <section class="panel" role="tabpanel" id="laser-panel-service">
+          <div class="pick-box" data-pick-group data-max="1" data-name="Laser service">
+            <div class="pick-head">
+              <strong>Choose your service</strong>
+              <span class="badge">Pick 1</span>
+            </div>
+            <p class="status" data-status></p>
+            <div class="chips" data-slots></div>
+            <ul class="choices">
+              <li><button class="choice" type="button" data-value="Laser Hair Removal">Laser Hair Removal</button></li>
+              <li><button class="choice" type="button" data-value="IPL Photofacial">IPL Photofacial</button></li>
+              <li><button class="choice" type="button" data-value="Tattoo Removal">Tattoo Removal</button></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="panel" role="tabpanel" id="laser-panel-size" hidden>
+          <div class="pick-box" data-pick-group data-max="1" data-name="Area size">
+            <div class="pick-head">
+              <strong>Choose area size</strong>
+              <span class="badge">Pick 1</span>
+            </div>
+            <p class="status" data-status></p>
+            <div class="chips" data-slots></div>
+            <ul class="choices">
+              <li><button class="choice" type="button" data-value="Small Areas — $399 / visit">Small Areas — $399 / visit</button></li>
+              <li><button class="choice" type="button" data-value="Medium Areas — $499 / visit">Medium Areas — $499 / visit</button></li>
+              <li><button class="choice" type="button" data-value="Large Areas — $599 / visit">Large Areas — $599 / visit</button></li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <div class="dialog-footer">
+        <a class="btn" href="#pricing" data-scroll-payment>See payment options</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="modal" id="prp-modal" aria-hidden="true">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="prp-title">
+      <button class="close" aria-label="Close">×</button>
+      <h3 id="prp-title">PRP / PRF Program</h3>
+      <p class="price">6 Visits • $599 Per Visit</p>
+
+      <p class="explain"><strong>How to explain to patients:</strong> “PRP/PRF microneedling is always included. Then patient chooses <strong>1 target area</strong>.”</p>
+
+      <div class="tabs" data-tabs>
+        <div class="tabbar" role="tablist" aria-label="PRP tabs">
+          <button class="tab" role="tab" aria-selected="true" aria-controls="prp-panel-included">Included</button>
+          <button class="tab" role="tab" aria-selected="false" aria-controls="prp-panel-area" tabindex="-1">Target Area</button>
+        </div>
+
+        <section class="panel" role="tabpanel" id="prp-panel-included">
+          <div class="pick-box" data-pick-group data-max="1" data-name="Included treatment">
+            <div class="pick-head">
+              <strong>Included in every visit</strong>
+              <span class="badge">Included</span>
+            </div>
+            <p class="status" data-status></p>
+            <div class="chips" data-slots></div>
+            <ul class="choices">
+              <li><button class="choice" type="button" data-value="Microneedling with PRP/PRF (Vampire Facial)">Microneedling with PRP/PRF (Vampire Facial)</button></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="panel" role="tabpanel" id="prp-panel-area" hidden>
+          <div class="pick-box" data-pick-group data-max="1" data-name="Target area">
+            <div class="pick-head">
+              <strong>Choose target area</strong>
+              <span class="badge">Pick 1</span>
+            </div>
+            <p class="status" data-status></p>
+            <div class="chips" data-slots></div>
+            <ul class="choices">
+              <li><button class="choice" type="button" data-value="Face">Face</button></li>
+              <li><button class="choice" type="button" data-value="Neck">Neck</button></li>
+              <li><button class="choice" type="button" data-value="Chest">Chest</button></li>
+              <li><button class="choice" type="button" data-value="Hair / Scalp">Hair / Scalp</button></li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <div class="dialog-footer">
+        <a class="btn" href="#pricing" data-scroll-payment>See payment options</a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    class ProgramModalManager {
+      constructor() {
+        this.lastTrigger = null;
+        this.bindGlobalEvents();
+      }
+
+      bindGlobalEvents() {
+        document.addEventListener('click', (event) => {
+          const trigger = event.target.closest('[data-modal]');
+          if (trigger) {
+            const modal = document.getElementById(trigger.dataset.modal);
+            this.open(modal, trigger);
+            return;
+          }
+
+          const closeBtn = event.target.closest('.close');
+          const backdrop = event.target.classList?.contains('modal');
+          if (closeBtn || backdrop) {
+            this.close(event.target.closest('.modal') || document.querySelector('.modal[aria-hidden="false"]'));
+            return;
+          }
+
+          const paymentLink = event.target.closest('[data-scroll-payment]');
+          if (paymentLink) {
+            event.preventDefault();
+            this.close(paymentLink.closest('.modal'));
+            setTimeout(() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+          }
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            const openModal = document.querySelector('.modal[aria-hidden="false"]');
+            if (openModal) this.close(openModal);
+          }
+        });
+      }
+
+      open(modal, trigger) {
+        if (!modal) return;
+        this.lastTrigger = trigger || document.activeElement;
+        modal.setAttribute('aria-hidden', 'false');
+        modal.querySelector('.close')?.focus();
+      }
+
+      close(modal) {
+        if (!modal) return;
+        modal.setAttribute('aria-hidden', 'true');
+        this.lastTrigger?.focus?.();
+      }
+    }
+
+    class PickGroup {
+      constructor(root) {
+        this.root = root;
+        this.max = Number(root.dataset.max || 0);
+        this.name = root.dataset.name || 'Selection';
+        this.buttons = Array.from(root.querySelectorAll('.choice'));
+        this.status = root.querySelector('[data-status]');
+        this.slots = root.querySelector('[data-slots]');
+        this.wire();
+        this.render();
+      }
+
+      get selectedButtons() {
+        return this.buttons.filter((btn) => btn.classList.contains('selected'));
+      }
+
+      wire() {
+        this.root.addEventListener('click', (event) => {
+          const button = event.target.closest('.choice');
+          if (!button || button.disabled) return;
+
+          if (button.classList.contains('selected')) {
+            button.classList.remove('selected');
+          } else if (this.selectedButtons.length < this.max) {
+            button.classList.add('selected');
+          }
+          this.render();
+        });
+      }
+
+      render() {
+        const picked = this.selectedButtons;
+        const count = picked.length;
+        const full = count >= this.max;
+
+        this.buttons.forEach((button) => {
+          button.disabled = full && !button.classList.contains('selected');
+        });
+
+        if (this.status) {
+          if (count === 0) {
+            this.status.classList.remove('ok');
+            this.status.textContent = `${this.name}: select ${this.max}.`;
+          } else if (count < this.max) {
+            this.status.classList.remove('ok');
+            this.status.textContent = `${this.name}: select ${this.max - count} more.`;
+          } else {
+            this.status.classList.add('ok');
+            this.status.textContent = `${this.name}: complete.`;
+          }
+        }
+
+        if (this.slots) {
+          this.slots.innerHTML = '';
+          for (let i = 0; i < this.max; i += 1) {
+            const item = document.createElement('span');
+            item.className = 'pill';
+            if (picked[i]) {
+              item.classList.add('filled');
+              item.textContent = picked[i].dataset.value || picked[i].textContent.trim();
+            } else {
+              item.textContent = 'Empty';
+            }
+            this.slots.appendChild(item);
+          }
+        }
+      }
+    }
+
+    function initTabs() {
+      document.querySelectorAll('[data-tabs]').forEach((tabsRoot) => {
+        const tabs = Array.from(tabsRoot.querySelectorAll('[role="tab"]'));
+
+        function activate(tab) {
+          tabs.forEach((button) => {
+            const selected = button === tab;
+            button.setAttribute('aria-selected', String(selected));
+            button.tabIndex = selected ? 0 : -1;
+            const panel = document.getElementById(button.getAttribute('aria-controls'));
+            if (panel) panel.hidden = !selected;
+          });
+        }
+
+        tabs.forEach((tab, index) => {
+          tab.addEventListener('click', () => activate(tab));
+          tab.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowRight') {
+              event.preventDefault();
+              tabs[(index + 1) % tabs.length].focus();
+            } else if (event.key === 'ArrowLeft') {
+              event.preventDefault();
+              tabs[(index - 1 + tabs.length) % tabs.length].focus();
+            } else if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              activate(tab);
+            }
+          });
+        });
+
+        activate(tabs.find((tab) => tab.getAttribute('aria-selected') === 'true') || tabs[0]);
+      });
+    }
+
+    new ProgramModalManager();
+    document.querySelectorAll('[data-pick-group]').forEach((group) => new PickGroup(group));
+    initTabs();
+  </script>
+</body>
+</html>
