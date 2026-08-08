@@ -222,12 +222,16 @@ PLATES = [
          title="The Consultation", sub="COMPLIMENTARY · ARCADIA, PHOENIX", title_size=88),
 ]
 
-for i, p in enumerate(PLATES, 1):
-    im = vgrad(*p["bg"])
-    p["motif"](im)
-    chrome(im, p["no"], p["title"], p["sub"], title_size=p.get("title_size", 100))
-    im = grain(im, 4.5, seed=i)
-    im = im.resize((1080, 1080), Image.LANCZOS)
-    path = os.path.join(OUT, f"plate_{i}.png")
-    im.save(path)
-    print("saved", path)
+def main():
+  for i, p in enumerate(PLATES, 1):
+      im = vgrad(*p["bg"])
+      p["motif"](im)
+      chrome(im, p["no"], p["title"], p["sub"], title_size=p.get("title_size", 100))
+      im = grain(im, 4.5, seed=i)
+      im = im.resize((1080, 1080), Image.LANCZOS)
+      path = os.path.join(OUT, f"plate_{i}.png")
+      im.save(path)
+      print("saved", path)
+
+if __name__ == "__main__":
+    main()
